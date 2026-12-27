@@ -9,6 +9,9 @@ from sqlalchemy.engine import URL
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
+# TiDB CA certificate
+CA_CERT = os.path.join(BASE_DIR, "certs", "tidb-ca.pem")
+
 # Create MySQL database URL
 database_url = URL.create(
     drivername="mysql+pymysql",
@@ -19,10 +22,15 @@ database_url = URL.create(
     database=os.getenv("MYSQL_DATABASE")
 )
 
-# Create database engine
+# Create secure database engine
 engine = create_engine(
     database_url,
-    pool_pre_ping=True
+    pool_pre_ping=True,
+    connect_args={
+        "ssl": {
+            "ca": CA_CERT
+        }
+    }
 )
 
 # Test database connection
